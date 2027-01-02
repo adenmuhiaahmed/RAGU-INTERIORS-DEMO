@@ -28,7 +28,7 @@ jobs:
       - run: npm run build
         working-directory: furniturePos/frontend
         env:
-          VITE_API_URL: https://ragu-interiors-demo.onrender.com
+          VITE_API_URL: https://ragu-interiors-demo.onrender.com/api
 
       - uses: actions/upload-pages-artifact@v3
         with:
