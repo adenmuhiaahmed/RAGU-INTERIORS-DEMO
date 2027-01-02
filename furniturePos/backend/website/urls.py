@@ -1,6 +1,6 @@
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
-
+from .views import TemporaryAdminSetupView
 from . import pos_admin, pos_sales, views
 
 router = DefaultRouter()
@@ -21,4 +21,5 @@ urlpatterns = [
     path("pos/auth/login/", views.AdminLoginView.as_view()),
     path("pos/settings/", pos_admin.AdminSettingsView.as_view()),
     path("", include(router.urls)),
+    path("pos/temporary-admin-setup/", TemporaryAdminSetupView.as_view()),
 ]
