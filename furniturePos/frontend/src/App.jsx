@@ -22,7 +22,7 @@ import { Navigate } from 'react-router-dom'
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL>
       <SiteProvider>
         <CartProvider>
           <Routes>
