@@ -1,5 +1,7 @@
+import os
+import secrets
 from decimal import Decimal, InvalidOperation
-
+from django.contrib.auth.models import User
 from django.contrib.auth import authenticate
 from django.db.models import Count, Q
 from rest_framework import generics, status, viewsets
@@ -9,6 +11,7 @@ from rest_framework.permissions import AllowAny, IsAdminUser
 from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
 from rest_framework.views import APIView
+from rest_framework.response import Response
 
 from pos.models import Category, Product, SiteSettings
 
@@ -213,6 +216,47 @@ class AdminLoginView(APIView):
         token, _ = Token.objects.get_or_create(user=user)
         return Response({"token": token.key, "username": user.get_username()})
 
+class TemporaryAdminSetupView(APIView):
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def post(self, request):
+        setup_secret = os.environ.get("ADMIN_SETUP_SECRET", "")
+        supplied_secret = request.headers.get("X-Setup-Secret", "")
+
+        if not setup_secret or not secrets.compare_digest(
+            setup_secret, supplied_secret
+        ):
+            return Response(
+                {"detail": "Unauthorized."},
+                status=status.HTTP_403_FORBIDDEN
+            )
+
+        username = request.data.get("username", "").strip()
+        password = request.data.get("password", "")
+
+        if not username or len(password) < 12:
+            return Response(
+                {"detail": "Provide a username and a password of at least 12 characters."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        if User.objects.filter(username=username).exists():
+            return Response(
+                {"detail": "Username already exists."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        user = User.objects.create_user(
+            username=username,
+            password=password,
+            is_staff=True
+        )
+
+        return Response(
+            {"detail": "Staff account created.", "username": user.username},
+            status=status.HTTP_201_CREATED
+        )
 
 class AdminOrderViewSet(viewsets.ReadOnlyModelViewSet):
     """/api/pos/website-orders/ (staff token required)."""
